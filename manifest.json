@@ -1,0 +1,26 @@
+{
+  "name": "لقطة يمن - حراج وإعلانات اليمن",
+  "short_name": "لقطة يمن",
+  "description": "منصة الإعلانات المبوبة والبيع والشراء في جميع محافظات اليمن",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#065f46",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
