@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://luqta-yemen.pages.dev/sitemap.xml
