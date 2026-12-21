@@ -67,25 +67,48 @@
   <!-- شريط إعلان موسمي / تنبيه الإدارة -->
   <div id="seasonalBanner" class="seasonal-banner hidden"></div>
 
+  <!-- القائمة الجانبية (تفتح عند الضغط على زر ☰) -->
+  <div id="sideDrawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="sideDrawer" class="side-drawer hidden" aria-label="القائمة الرئيسية">
+    <div class="drawer-header">
+      <div class="brand">
+        <span class="brand-logo">لقطة</span>
+        <span class="brand-sub">يمن</span>
+      </div>
+      <button type="button" id="closeDrawerBtn" class="btn-icon" aria-label="إغلاق القائمة">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <button type="button" class="drawer-link" id="drawerHomeBtn">🏠 الرئيسية</button>
+      <button type="button" class="drawer-link" data-page="pin-info">📌 ثبّت إعلانك</button>
+      <button type="button" class="drawer-link" data-page="advertise">📢 أعلن معنا (بنرات)</button>
+      <button type="button" class="drawer-link" data-page="contact">📞 تواصل معنا</button>
+      <hr class="drawer-divider" />
+      <button type="button" class="drawer-link" data-page="terms">📜 شروط الاستخدام</button>
+      <button type="button" class="drawer-link" data-page="privacy">🔒 سياسة الخصوصية</button>
+    </div>
+  </aside>
+
   <!-- الهيدر الرئيسي -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" id="brandHomeLink" class="brand">
-        <span class="brand-logo">لقطة</span>
-        <span class="brand-sub">يمن</span>
-      </a>
+      <div class="header-right">
+        <button type="button" id="openDrawerBtn" class="btn-icon menu-hamburger" title="القائمة" aria-label="فتح القائمة">☰</button>
+        <a href="/" id="brandHomeLink" class="brand">
+          <span class="brand-logo">لقطة</span>
+          <span class="brand-sub">يمن</span>
+        </a>
+      </div>
 
       <div class="header-actions">
-        <button type="button" id="themeToggleBtn" class="btn-icon" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
-
         <button type="button" id="openNewAdBtn" class="btn btn-gold">
-          <span>+ أضف إعلان</span>
+          <span>+ أضف</span>
         </button>
 
         <!-- زر تسجيل الدخول للزوار -->
         <button type="button" id="googleLoginBtn" class="btn btn-outline-light">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.9 7.4 24 12 24z"/></svg>
-          <span>دخول Google</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.9 7.4 24 12 24z"/></svg>
+          <span>دخول</span>
         </button>
 
         <!-- قائمة المستخدم المسجل -->
@@ -104,6 +127,8 @@
             <button type="button" id="logoutBtn" class="danger-text">🚪 تسجيل الخروج</button>
           </div>
         </div>
+
+        <button type="button" id="themeToggleBtn" class="btn-icon" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
       </div>
     </div>
 
@@ -209,27 +234,12 @@
     <section id="subPageView" class="hidden"></section>
   </main>
 
-  <!-- الفوتر -->
+  <!-- الفوتر النظيف -->
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h3 class="footer-brand">لقطة يمن</h3>
-        <p class="footer-desc">سوق اليمن المفتوح للإعلانات المبوبة. بيع واشترِ بكل سهولة وأمان في جميع المحافظات.</p>
-      </div>
-      <div class="footer-links">
-        <h4>روابط سريعة</h4>
-        <button type="button" class="link-btn" data-page="pin-info">📌 ثبّت إعلانك</button>
-        <button type="button" class="link-btn" data-page="advertise">📢 أعلن معنا (بنرات)</button>
-        <button type="button" class="link-btn" data-page="contact">📞 تواصل معنا</button>
-      </div>
-      <div class="footer-links">
-        <h4>معلومات قانونية</h4>
-        <button type="button" class="link-btn" data-page="terms">📜 شروط الاستخدام</button>
-        <button type="button" class="link-btn" data-page="privacy">🔒 سياسة الخصوصية</button>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 لقطة يمن — جميع الحقوق محفوظة</p>
+    <div class="container footer-clean">
+      <div class="footer-brand">لقطة يمن</div>
+      <p class="footer-desc">سوق اليمن المفتوح للإعلانات المبوبة في جميع المحافظات</p>
+      <p class="footer-copy">© 2026 لقطة يمن — جميع الحقوق محفوظة</p>
     </div>
   </footer>
 
