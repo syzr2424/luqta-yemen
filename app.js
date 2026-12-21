@@ -2318,3 +2318,47 @@ function bindGlobalEvents() {
     handleInitialRoute();
   });
 }
+// =========================================================
+// تفعيل القائمة الجانبية (زر ☰ في الهيدر)
+// =========================================================
+(function initSideDrawer() {
+  const openBtn = document.getElementById('openDrawerBtn');
+  const closeBtn = document.getElementById('closeDrawerBtn');
+  const drawer = document.getElementById('sideDrawer');
+  const backdrop = document.getElementById('sideDrawerBackdrop');
+  const homeBtn = document.getElementById('drawerHomeBtn');
+
+  if (!openBtn || !drawer || !backdrop) return;
+
+  const openDrawer = () => {
+    drawer.classList.remove('hidden');
+    backdrop.classList.remove('hidden');
+  };
+
+  const closeDrawer = () => {
+    drawer.classList.add('hidden');
+    backdrop.classList.add('hidden');
+  };
+
+  openBtn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  if (homeBtn) {
+    homeBtn.addEventListener('click', () => {
+      closeDrawer();
+      state.filters.category = '';
+      const filterCat = document.getElementById('filterCategory');
+      if (filterCat) filterCat.value = '';
+      updateActiveCatPill();
+      navigateHome(true);
+    });
+  }
+
+  drawer.querySelectorAll('[data-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closeDrawer();
+      openSubPage(btn.dataset.page);
+    });
+  });
+})();
