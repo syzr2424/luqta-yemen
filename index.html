@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لقطة يمن - حراج وإعلانات اليمن المبوبة</title>
+  <meta name="description" content="لقطة يمن - أكبر سوق وحراج إلكتروني مجاني في اليمن لبيع وشراء السيارات، العقارات، الهواتف، الطاقة الشمسية، الأثاث، والوظائف في جميع المحافظات اليمنية." />
+  <meta name="theme-color" content="#0f5132" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=7" />
+</head>
+<body>
+  <!-- شاشة وضع الصيانة -->
+  <div id="maintenanceOverlay" class="maintenance-overlay hidden">
+    <div class="maintenance-box">
+      <div class="maintenance-icon">🛠️</div>
+      <h2>الموقع تحت الصيانة</h2>
+      <p id="maintenanceMsgText">الموقع مغلق مؤقتاً لأعمال الصيانة والتحديث، سنعود خلال دقائق.</p>
+      <div id="maintenanceCountdown" class="maintenance-countdown hidden"></div>
+    </div>
+  </div>
+
+  <!-- شريط تنبيه للإدارة عند تفعيل الصيانة -->
+  <div id="adminMaintBar" class="admin-maint-bar hidden">
+    🛠️ وضع الصيانة مفعّل حالياً — الموقع مخفي عن الزوار ويظهر لك وللمشرفين المصرح لهم فقط.
+  </div>
+
+  <!-- الشريط النصي المتحرك (Ticker Ad) -->
+  <div id="tickerBar" class="ticker-bar hidden">
+    <a id="tickerLink" class="ticker-track" href="#" target="_blank" rel="noopener noreferrer">
+      <span id="tickerText"></span>
+    </a>
+  </div>
+
+  <!-- شريط التنبيه الموسمي -->
+  <div id="seasonalBanner" class="seasonal-banner hidden"></div>
+
+  <!-- شريط تثبيت التطبيق (PWA) -->
+  <div id="pwaInstallBar" class="pwa-bar hidden">
+    <div class="pwa-info">
+      <strong>📲 ثبّت تطبيق لقطة يمن</strong>
+      <small id="pwaSubText">تصفح أسرع وإشعارات فورية على هاتفك</small>
+    </div>
+    <div class="pwa-actions">
+      <button id="pwaInstallBtn" class="btn btn-gold btn-sm" type="button">تثبيت</button>
+      <button id="pwaCloseBtn" class="pwa-close" type="button" aria-label="إغلاق">✕</button>
+    </div>
+  </div>
+
+  <!-- الهيدر الرئيسي (بدون زر أضف إعلان العلوي) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-right">
+        <button id="openDrawerBtn" class="icon-btn" type="button" aria-label="القائمة">☰</button>
+        <a id="brandHomeLink" href="/" class="brand-logo">لقطة <span>يمن</span></a>
+      </div>
+
+      <div class="header-left">
+        <!-- جرس الإشعارات -->
+        <div id="notifWrap" class="notif-wrap hidden">
+          <button id="notifBtn" class="icon-btn notif-btn" type="button" aria-label="الإشعارات">
+            🔔
+            <span id="notifBadge" class="notif-badge hidden">0</span>
+          </button>
+          <div id="notifDropdown" class="notif-dropdown hidden">
+            <div class="notif-header">
+              <strong>الإشعارات</strong>
+              <button id="markAllReadBtn" class="btn btn-outline btn-sm" type="button">تحديد كمقروء</button>
+            </div>
+            <div id="notifList" class="notif-list"></div>
+          </div>
+        </div>
+
+        <!-- زر الدخول -->
+        <button id="googleLoginBtn" class="btn btn-gold btn-sm" type="button">دخول</button>
+
+        <!-- قائمة المستخدم -->
+        <div id="userMenuWrap" class="user-menu-wrap hidden">
+          <button id="userMenuBtn" class="user-pill" type="button">
+            <span class="blue-person-icon">👤</span>
+            <span id="headerUserName">حسابي</span>
+            <span>▾</span>
+          </button>
+          <div id="userDropdown" class="user-dropdown hidden">
+            <button type="button" data-nav="my-ads">📋 إعلاناتي</button>
+            <button type="button" data-nav="favorites">❤️ المفضلة</button>
+            <button type="button" data-nav="account">⚙️ حسابي</button>
+            <button id="adminMenuBtn" type="button" data-nav="admin" class="hidden">🛡️ لوحة الإدارة</button>
+            <button id="logoutBtn" type="button" class="danger-item">🚪 تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <!-- زر الوضع الليلي -->
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="تبديل المظهر">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container main-content">
+    <!-- الصفحة الرئيسية -->
+    <section id="homeView">
+      <!-- شبكة الأقسام -->
+      <div id="categoriesGrid" class="categories-grid"></div>
+
+      <!-- شريط البحث والفلاتر المضغوط -->
+      <div class="search-controls">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" class="form-control search-field" placeholder="ابحث عن سيارة، عقار، هاتف..." />
+        </div>
+
+        <!-- صندوق الفلاتر المتقدمة -->
+        <div id="filtersBox" class="filters-box hidden">
+          <div class="filters-grid">
+            <select id="filterCategory" class="form-control"><option value="">كل الأقسام</option></select>
+            <select id="filterAdType" class="form-control">
+              <option value="">للبيع ومطلوب</option>
+              <option value="sale">للبيع</option>
+              <option value="wanted">مطلوب</option>
+            </select>
+            <select id="filterGovernorate" class="form-control"><option value="">كل المحافظات (22)</option></select>
+            <select id="filterDistrict" class="form-control" disabled><option value="">كل المديريات</option></select>
+            <select id="filterCurrency" class="form-control">
+              <option value="">كل العملات</option>
+              <option value="YER">ريال يمني</option>
+              <option value="SAR">ريال سعودي</option>
+              <option value="USD">دولار</option>
+              <option value="NEGOTIABLE">على السوم</option>
+            </select>
+            <select id="filterCondition" class="form-control">
+              <option value="">كل الحالات</option>
+              <option value="new">جديد</option>
+              <option value="used">مستعمل</option>
+            </select>
+            <input id="filterPriceMin" type="number" class="form-control" placeholder="أقل سعر" min="0" />
+            <input id="filterPriceMax" type="number" class="form-control" placeholder="أعلى سعر" min="0" />
+          </div>
+          <div class="filters-footer">
+            <label class="checkbox-label">
+              <input id="filterHideSold" type="checkbox" />
+              <span>إخفاء الإعلانات المباعة</span>
+            </label>
+            <button id="resetFiltersBtn" class="btn btn-outline btn-sm" type="button">إعادة ضبط</button>
+          </div>
+          <p id="priceSortHint" class="hint-text hidden">💡 لترتيب الأسعار بدقة، اختر عملة محددة أولاً.</p>
+        </div>
+
+        <!-- سطر واحد مضغوط يجمع: محافظتي + الفلاتر + الترتيب + تبديل العرض -->
+        <div class="sort-bar compact-bar">
+          <div class="sort-pills">
+            <button id="myGovBtn" class="sort-btn" type="button">📍 محافظتي</button>
+            <button id="toggleFiltersBtn" class="sort-btn" type="button">
+              🎛️ الفلاتر <span id="activeFiltersBadge" class="filter-count hidden">0</span>
+            </button>
+            <button class="sort-btn active" data-sort="newest" type="button">الأحدث</button>
+            <button class="sort-btn" data-sort="price_asc" type="button">الأقل سعراً</button>
+            <button class="sort-btn" data-sort="price_desc" type="button">الأعلى سعراً</button>
+            <button class="sort-btn" data-sort="views" type="button">الأكثر مشاهدة</button>
+            <button id="sortRecentBtn" class="sort-btn recent-pill hidden" type="button">🕒 شوهدت مؤخراً</button>
+          </div>
+          <div class="view-toggle">
+            <button id="viewGridBtn" class="view-btn active" type="button" title="عرض شبكة" aria-label="عرض شبكة">⊞</button>
+            <button id="viewListBtn" class="view-btn" type="button" title="عرض قائمة" aria-label="عرض قائمة">☰</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- رسالة الحالة وشبكة الإعلانات -->
+      <div id="adsStatusMsg" class="status-box hidden"></div>
+      <div id="adsGrid" class="ads-grid"></div>
+      <div class="load-more-wrap">
+        <button id="loadMoreBtn" class="btn btn-outline hidden" type="button">عرض المزيد</button>
+      </div>
+    </section>
+
+    <!-- تفاصيل الإعلان -->
+    <section id="adDetailView" class="hidden"></section>
+
+    <!-- صفحة البائع -->
+    <section id="sellerView" class="hidden"></section>
+
+    <!-- الصفحات الفرعية ولوحة الإدارة -->
+    <section id="subPageView" class="hidden"></section>
+  </main>
+
+  <!-- النافذة المنبثقة العامة (Modal) -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- الإعلان المنبثق الترحيبي (Popup Ad) -->
+  <div id="popupAdOverlay" class="modal-overlay hidden">
+    <div class="modal-card popup-ad-card">
+      <div class="modal-header">
+        <h3 id="popupAdTitle">إعلان مميز</h3>
+        <button id="closePopupAdBtn" class="modal-close" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="popupAdBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- معرض الصور بملء الشاشة (Lightbox) -->
+  <div id="lightboxOverlay" class="lightbox-overlay hidden">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="إغلاق">✕</button>
+    <button id="lightboxPrev" class="lightbox-nav prev" type="button" aria-label="السابق">❮</button>
+    <img id="lightboxImg" src="" alt="معاينة الصورة" />
+    <button id="lightboxNext" class="lightbox-nav next" type="button" aria-label="التالي">❯</button>
+    <div id="lightboxCounter" class="lightbox-counter"></div>
+  </div>
+
+  <!-- القائمة الجانبية (Side Drawer) -->
+  <div id="sideDrawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="sideDrawer" class="side-drawer hidden">
+    <div class="drawer-header">
+      <strong>لقطة يمن</strong>
+      <button id="closeDrawerBtn" class="modal-close" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <button id="drawerHomeBtn" type="button">🏠 الرئيسية</button>
+      <button id="drawerRecentBtn" type="button">🕒 شوهدت مؤخراً</button>
+      <button id="drawerDealersBtn" type="button" data-page="dealers" class="hidden">🏪 دليل المعارض</button>
+      <button type="button" data-page="pin-info">📌 ثبّت إعلانك</button>
+      <button type="button" data-page="advertise">📢 أعلن معنا</button>
+      <button type="button" data-page="contact">📞 تواصل معنا</button>
+      <button type="button" data-page="terms">📜 شروط الاستخدام</button>
+      <button type="button" data-page="privacy">🔒 سياسة الخصوصية</button>
+      <button id="drawerAdminBtn" type="button" data-page="admin" class="hidden">🛡️ لوحة الإدارة</button>
+    </nav>
+  </aside>
+
+  <!-- الشريط السفلي للجوال -->
+  <nav class="bottom-nav">
+    <button id="bottomHomeBtn" class="bottom-nav-item active" type="button">
+      <span>🏠</span><small>الرئيسية</small>
+    </button>
+    <button id="bottomFavBtn" class="bottom-nav-item" type="button">
+      <span>❤️</span><small>المفضلة</small>
+    </button>
+    <button id="bottomAddBtn" class="bottom-nav-item add-center" type="button">
+      <span class="add-circle">+</span><small>أضف إعلان</small>
+    </button>
+    <button id="bottomMyAdsBtn" class="bottom-nav-item" type="button">
+      <span>📋</span><small>إعلاناتي</small>
+    </button>
+    <button id="bottomAccountBtn" class="bottom-nav-item" type="button">
+      <span id="bottomAccountIcon">👤</span><small id="bottomAccountLabel">حسابي</small>
+    </button>
+  </nav>
+
+  <!-- إشعارات التوست -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/locations.js"></script>
+  <script src="/legal.js"></script>
+  <script src="/app.js?v=7"></script>
+</body>
+</html>
