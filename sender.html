@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أداة الإرسال السريع - لقطة يمن</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; font-family: 'Cairo', sans-serif; background: #0b1411; color: #f1f5f9; padding-bottom: 80px; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .header { background: #0f5132; padding: 14px; border-radius: 14px; text-align: center; margin-bottom: 12px; }
+    .header h1 { font-size: 1.15rem; font-weight: 800; }
+    .header span { color: #eab308; }
+    .daily-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #12201b; border: 1px solid #243b32; border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 12px; font-size: 0.83rem; font-weight: 700;
+    }
+    .daily-bar.warn { border-color: #eab308; color: #fde047; }
+    .daily-bar.danger { border-color: #ef4444; color: #fca5a5; }
+    .card { background: #12201b; border: 1px solid #243b32; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #cbd5e1; }
+    textarea, input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #243b32;
+      background: #172a23; color: #fff; font-family: inherit; font-size: 0.88rem; margin-bottom: 10px;
+    }
+    .sender-row { display: flex; gap: 8px; align-items: center; }
+    .sender-row input { margin-bottom: 0; direction: ltr; text-align: right; }
+    .hint { font-size: 0.75rem; color: #94a3b8; margin-top: -4px; margin-bottom: 10px; line-height: 1.5; }
+    .tpl-row, .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 13px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 800; font-size: 0.83rem; transition: opacity 0.2s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #16a34a; color: #fff; width: 100%; }
+    .btn-gold { background: #eab308; color: #0f172a; }
+    .btn-outline { background: transparent; color: #cbd5e1; border: 1px solid #243b32; font-size: 0.76rem; padding: 6px 10px; }
+    .btn-outline.active { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-star { background: transparent; color: #94a3b8; border: 1px solid #243b32; font-size: 0.8rem; padding: 6px 9px; }
+    .btn-star.starred { background: rgba(234, 179, 8, 0.18); color: #facc15; border-color: #eab308; }
+    .btn-danger { background: #dc2626; color: #fff; font-size: 0.76rem; padding: 6px 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #cbd5e1; cursor: pointer; }
+    .check-row input { width: 17px; height: 17px; accent-color: #16a34a; }
+    .stats { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.8rem; font-weight: 700; }
+    .alert { background: rgba(22, 163, 74, 0.15); border: 1px solid #16a34a; color: #86efac; padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; display: none; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #172a23; border: 1px solid #243b32; border-radius: 12px; padding: 10px 12px;
+    }
+    .item.sent { opacity: 0.65; border-color: #16a34a; background: rgba(22, 163, 74, 0.08); }
+    .item.interested { opacity: 1; border-color: #eab308; }
+    .item-info { min-width: 0; flex: 1; }
+    .item-name { font-weight: 800; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-phone { font-size: 0.76rem; color: #94a3b8; direction: ltr; text-align: right; }
+    .item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sticky-next {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+      background: #0b1411; border-top: 1px solid #243b32; padding: 10px 14px;
+    }
+    .sticky-next button { max-width: 680px; margin: 0 auto; display: flex; width: 100%; padding: 12px; font-size: 0.94rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>📲 أداة الإرسال السريع — <span>لقطة يمن</span></h1>
+    </div>
+
+    <!-- رقم المرسل + عداد الأمان اليومي -->
+    <div class="card">
+      <label for="senderNumber">📱 رقم المرسل الحالي (لفصل عدّاد الـ 40 رسالة لكل رقم):</label>
+      <div class="sender-row">
+        <input id="senderNumber" type="text" placeholder="مثال: 779827481 أو رقمك الثاني" />
+      </div>
+      <div class="hint" style="margin-top:6px;margin-bottom:0;">غيّر الرقم هنا عند التبديل بين واتسابك الأول والثاني ليبدأ عدّاد أمان جديد.</div>
+    </div>
+
+    <div id="dailyBar" class="daily-bar">
+      <span id="dailyText">🛡️ إرسال اليوم: 0 / 40 (آمن)</span>
+      <div style="display:flex;gap:6px;">
+        <button id="exportBtn" class="btn btn-outline" type="button">💾 حفظ نسخة</button>
+        <button id="importBtn" class="btn btn-outline" type="button">📥 استيراد</button>
+        <input id="importFile" type="file" accept=".json,.txt" style="display:none;" />
+      </div>
+    </div>
+
+    <!-- القوالب ونص الرسالة -->
+    <div class="card">
+      <label>اختر قالباً جاهزاً أو عدّل النص:</label>
+      <div class="tpl-row">
+        <button class="btn btn-outline active" data-tpl="launch" type="button">🚀 رسالة البداية</button>
+        <button class="btn btn-outline" data-tpl="short" type="button">⚡ رسالة مختصرة</button>
+        <button class="btn btn-outline" data-tpl="followup" type="button">🔔 رسالة المتابعة</button>
+      </div>
+      <textarea id="msgTemplate" rows="6"></textarea>
+      <div class="hint">💡 ضع <b>[الاسم]</b> في المكان الذي تريد استبداله باسم المحل تلقائياً.</div>
+      <label class="check-row">
+        <input id="varyGreeting" type="checkbox" checked />
+        <span>تنويع التحية تلقائياً في بداية كل رسالة (حماية لرقمك)</span>
+      </label>
+    </div>
+
+    <!-- إدخال الأرقام -->
+    <div class="card">
+      <label for="rawInput">الصق الأرقام والأسماء هنا (كل محل في سطر):</label>
+      <textarea id="rawInput" rows="4" placeholder="عدن ستور 737100600&#10;الجنوب موبايل - 770769799&#10;733987654"></textarea>
+      <button id="addBtn" class="btn btn-primary" type="button">➕ إضافة وتجهيز القائمة (مع منع التكرار)</button>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- القائمة -->
+    <div class="card">
+      <div class="stats">
+        <span id="statsText">القائمة: 0 | المتبقي: 0</span>
+        <div style="display:flex;gap:6px;">
+          <button id="clearSentBtn" class="btn btn-outline" type="button">إخفاء المرسل ✔</button>
+          <button id="resetAllBtn" class="btn btn-danger" type="button">مسح الكل</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <button class="btn btn-outline active" data-filter="all" type="button">الكل</button>
+        <button class="btn btn-outline" data-filter="pending" type="button">المتبقي</button>
+        <button class="btn btn-outline" data-filter="interested" type="button">⭐ المهتمون</button>
+      </div>
+
+      <div id="contactsList" class="list"></div>
+    </div>
+  </div>
+
+  <!-- زر الإرسال السريع للتالي مع مؤقت الأمان -->
+  <div class="sticky-next">
+    <button id="sendNextBtn" class="btn btn-gold" type="button">📤 إرسال للمحل التالي فوراً</button>
+  </div>
+
+  <script>
+    const TEMPLATES = {
+      launch: `حياكم الله في [الاسم] 🌹
+
+أطلقنا منصة «لقطة يمن» (حراج وسوق اليمن المفتوح) لربط أصحاب المحلات والتجار بالمشترين في جميع المحافظات.
+المنصة حالياً في مرحلة التجهيز وجمع الإعلانات الحقيقية قبل إطلاق حملات الترويج، ويسعدنا عرض بضاعتكم معنا لزيادة مبيعاتكم والوصول لزبائن جدد:
+
+✅ نشر مجاني 100%: أضف بضاعتك بالكامل بدون أي رسوم أو عمولة على البيع.
+✅ تواصل مباشر مع الزبون: المشتري يتواصل معك مباشرة على واتساب أو بالاتصال بدون أي وسيط.
+✅ انتشار أوسع: إعلاناتك تظهر للباحثين في محافظتك وكل اليمن خلال ثوانٍ.
+✅ أسبقية الظهور: لأننا في البداية، إعلاناتك ستكون في مقدمة الموقع فور بدء حملات الترويج.
+
+بإمكانكم إضافة أول إعلان خلال دقيقة واحدة من هنا:
+🔗 https://luqta-yemen.pages.dev
+
+الله يبارك لكم في رزقكم، وأي مساعدة أنا في خدمتكم 🤝`,
+
+      short: `حياكم الله في [الاسم] 🌹
+
+هل تبحثون عن قناة إضافية لزيادة مبيعاتكم والوصول لزبائن جدد مجاناً؟
+أطلقنا منصة «لقطة يمن» (سوق وحراج اليمن المفتوح)، وبإمكانكم عرض بضاعتكم فيها بكل سهولة:
+
+🔹 نشر مجاني 100% وبدون أي عمولة.
+🔹 الزبون يتواصل معكم مباشرة على رقمكم في واتساب.
+🔹 فرصة للظهور في أوائل النتائج قبل بدء حملاتنا الإعلانية.
+
+انشروا بضاعتكم الآن في أقل من دقيقة:
+🔗 https://luqta-yemen.pages.dev`,
+
+      followup: `يا هلا بـ [الاسم] 🌹
+
+حبيت أذكّركم بمنصة «لقطة يمن» لعرض بضاعتكم مجاناً وزيادة مبيعاتكم بدون أي عمولة:
+🔗 https://luqta-yemen.pages.dev
+
+ولو وقتكم ضيق، أرسلوا لي هنا فقط صور وتفاصيل منتجين أو ثلاثة مع السعر، وأنا بنشرها لكم بنفسي برقمكم المباشر 🤝`
+    };
+
+    const GREETINGS = [
+      'السلام عليكم ورحمة الله وبركاته،',
+      'السلام عليكم وأسعد الله أوقاتكم،',
+      'تحية طيبة والسلام عليكم ورحمة الله،',
+      'مرحباً بكم والسلام عليكم ورحمة الله،'
+    ];
+
+    const DAILY_LIMIT = 40;
+    const COOLDOWN_SEC = 10;
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    let contacts = JSON.parse(localStorage.getItem('luqta_sender_list') || '[]');
+    let knownPhones = new Set(JSON.parse(localStorage.getItem('luqta_sender_known') || '[]'));
+    let dailyLogs = JSON.parse(localStorage.getItem('luqta_sender_daily_map') || '{}');
+    let currentFilter = 'all';
+    let cooldownLeft = 0;
+    let cooldownTimer = null;
+
+    const senderInput = document.getElementById('senderNumber');
+    const msgEl = document.getElementById('msgTemplate');
+    const rawEl = document.getElementById('rawInput');
+    const listEl = document.getElementById('contactsList');
+    const alertBox = document.getElementById('alertBox');
+    const statsText = document.getElementById('statsText');
+    const dailyBar = document.getElementById('dailyBar');
+    const dailyText = document.getElementById('dailyText');
+    const varyEl = document.getElementById('varyGreeting');
+    const sendNextBtn = document.getElementById('sendNextBtn');
+
+    senderInput.value = localStorage.getItem('luqta_sender_active_num') || 'الرقم الرئيسي';
+    msgEl.value = localStorage.getItem('luqta_sender_msg') || TEMPLATES.launch;
+
+    senderInput.addEventListener('input', () => {
+      localStorage.setItem('luqta_sender_active_num', senderInput.value.trim() || 'الرقم الرئيسي');
+      updateDailyUI();
+    });
+    msgEl.addEventListener('input', () => localStorage.setItem('luqta_sender_msg', msgEl.value));
+
+    function getSenderKey() {
+      const num = (senderInput.value || '').trim() || 'الرقم الرئيسي';
+      return `${todayStr}__${num}`;
+    }
+
+    function getTodayCount() {
+      return dailyLogs[getSenderKey()] || 0;
+    }
+
+    function incrementTodayCount() {
+      const k = getSenderKey();
+      dailyLogs[k] = (dailyLogs[k] || 0) + 1;
+    }
+
+    document.querySelectorAll('[data-tpl]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-tpl]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        msgEl.value = TEMPLATES[btn.dataset.tpl];
+        localStorage.setItem('luqta_sender_msg', msgEl.value);
+      };
+    });
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      };
+    });
+
+    function normalizeYemeniPhone(rawDigits) {
+      let d = rawDigits.replace(/\D/g, '');
+      if (d.startsWith('00967')) d = d.slice(2);
+      else if (d.startsWith('0') && d.length === 10) d = '967' + d.slice(1);
+      else if (!d.startsWith('967') && d.length >= 7 && d.length <= 9) d = '967' + d;
+      return /^967[0-9]{7,9}$/.test(d) ? d : null;
+    }
+
+    function showAlert(text) {
+      alertBox.textContent = text;
+      alertBox.style.display = 'block';
+      setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
+    }
+
+    function saveState() {
+      localStorage.setItem('luqta_sender_list', JSON.stringify(contacts));
+      localStorage.setItem('luqta_sender_known', JSON.stringify(Array.from(knownPhones)));
+      localStorage.setItem('luqta_sender_daily_map', JSON.stringify(dailyLogs));
+    }
+
+    function updateDailyUI() {
+      const count = getTodayCount();
+      dailyBar.className = 'daily-bar';
+      let status = '(آمن)';
+      if (count >= DAILY_LIMIT) {
+        dailyBar.classList.add('danger');
+        status = '(وصلت للحد — بدّل الرقم أو توقف للغد)';
+      } else if (count >= 30) {
+        dailyBar.classList.add('warn');
+        status = '(اقتربت من الحد الآمن)';
+      }
+      dailyText.textContent = `🛡️ إرسال اليوم: ${count} / ${DAILY_LIMIT} ${status}`;
+    }
+
+    function startCooldown() {
+      clearInterval(cooldownTimer);
+      cooldownLeft = COOLDOWN_SEC;
+      updateNextBtn();
+      cooldownTimer = setInterval(() => {
+        cooldownLeft--;
+        if (cooldownLeft <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownLeft = 0;
+        }
+        updateNextBtn();
+      }, 1000);
+    }
+
+    function updateNextBtn() {
+      const pendingCount = contacts.filter((c) => !c.sent).length;
+      if (pendingCount === 0) {
+        sendNextBtn.disabled = true;
+        sendNextBtn.textContent = '✅ تم إرسال جميع الأرقام في القائمة';
+        return;
+      }
+      if (cooldownLeft > 0) {
+        sendNextBtn.disabled = true;
+        sendNextBtn.textContent = `⏳ انتظر ${cooldownLeft} ثوانٍ للأمان قبل الرسالة التالية...`;
+      } else {
+        sendNextBtn.disabled = false;
+        sendNextBtn.textContent = `📤 إرسال للمحل التالي فوراً (متبقي ${pendingCount})`;
+      }
+    }
+
+    function sendToContact(c) {
+      const finalName = c.name ? c.name : 'يا غالي';
+      let text = msgEl.value.replace(/\[الاسم\]/g, finalName);
+      const count = getTodayCount();
+      if (varyEl.checked) {
+        const g = GREETINGS[count % GREETINGS.length];
+        text = `${g}\n${text}`;
+      }
+      if (!c.sent) {
+        c.sent = true;
+        incrementTodayCount();
+      }
+      saveState();
+      render();
+      startCooldown();
+      window.open(`https://wa.me/${c.phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function render() {
+      updateDailyUI();
+      updateNextBtn();
+      listEl.innerHTML = '';
+
+      const sentCount = contacts.filter((c) => c.sent).length;
+      const pendingCount = contacts.length - sentCount;
+      const starCount = contacts.filter((c) => c.interested).length;
+      statsText.textContent = `القائمة: ${contacts.length} | المتبقي: ${pendingCount} | ⭐ مهتم: ${starCount}`;
+
+      const filtered = contacts.filter((c) => {
+        if (currentFilter === 'pending') return !c.sent;
+        if (currentFilter === 'interested') return !!c.interested;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.85rem;">لا توجد أرقام في هذا القسم حالياً.</div>';
+        return;
+      }
+
+      filtered.forEach((c) => {
+        const row = document.createElement('div');
+        row.className = 'item' + (c.sent ? ' sent' : '') + (c.interested ? ' interested' : '');
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        info.innerHTML = `<div class="item-name">${c.sent ? '✔ ' : ''}${c.name || 'بدون اسم (يا غالي)'}</div><div class="item-phone">+${c.phone}</div>`;
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        const starBtn = document.createElement('button');
+        starBtn.className = 'btn btn-star' + (c.interested ? ' starred' : '');
+        starBtn.type = 'button';
+        starBtn.title = 'تحديد كمهتم';
+        starBtn.textContent = c.interested ? '⭐ مهتم' : '☆';
+        starBtn.onclick = () => {
+          c.interested = !c.interested;
+          saveState();
+          render();
+        };
+
+        const sendBtn = document.createElement('button');
+        sendBtn.className = c.sent ? 'btn btn-outline' : 'btn btn-gold';
+        sendBtn.type = 'button';
+        sendBtn.textContent = c.sent ? 'إعادة' : 'إرسال 📤';
+        sendBtn.onclick = () => sendToContact(c);
+
+        actions.appendChild(starBtn);
+        actions.appendChild(sendBtn);
+        row.appendChild(info);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    sendNextBtn.onclick = () => {
+      if (cooldownLeft > 0) return;
+      const next = contacts.find((c) => !c.sent);
+      if (next) sendToContact(next);
+    };
+
+    document.getElementById('addBtn').onclick = () => {
+      const lines = rawEl.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return showAlert('الصق الأرقام أولاً.');
+
+      let added = 0, duplicates = 0, invalid = 0;
+
+      lines.forEach((line) => {
+        const phoneMatch = line.match(/(?:\+|00)?\d[\d\s\-]{6,15}\d/);
+        if (!phoneMatch) { invalid++; return; }
+
+        const phone = normalizeYemeniPhone(phoneMatch[0]);
+        if (!phone) { invalid++; return; }
+
+        if (knownPhones.has(phone)) { duplicates++; return; }
+
+        let name = line.replace(phoneMatch[0], '').replace(/[-:|،,•]/g, ' ').replace(/\s+/g, ' ').trim();
+        knownPhones.add(phone);
+        contacts.unshift({ phone, name, sent: false, interested: false });
+        added++;
+      });
+
+      saveState();
+      render();
+      rawEl.value = '';
+      showAlert(`✅ تمت إضافة ${added} رقم جديد • 🚫 تم رفض ${duplicates} مكرر${invalid ? ` • ⚠️ ${invalid} غير صالح` : ''}`);
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      const backup = {
+        contacts,
+        knownPhones: Array.from(knownPhones),
+        exportedAt: todayStr
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' }));
+      a.download = `luqta_sender_backup_${todayStr}.json`;
+      a.click();
+      showAlert(`💾 تم حفظ نسخة احتياطية تحتوي على ${knownPhones.size} رقم.`);
+    };
+
+    document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+    document.getElementById('importFile').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.knownPhones)) {
+            data.knownPhones.forEach((p) => knownPhones.add(p));
+          }
+          if (Array.isArray(data.contacts)) {
+            const existing = new Set(contacts.map((c) => c.phone));
+            data.contacts.forEach((c) => {
+              if (!existing.has(c.phone)) contacts.push(c);
+            });
+          }
+          saveState();
+          render();
+          showAlert(`📥 تم استيراد النسخة الاحتياطية بنجاح (إجمالي المحفوظ: ${knownPhones.size} رقم).`);
+        } catch {
+          showAlert('⚠️ ملف النسخة الاحتياطية غير صالح.');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('clearSentBtn').onclick = () => {
+      contacts = contacts.filter((c) => !c.sent || c.interested);
+      saveState();
+      render();
+      showAlert('تم إخفاء المرسل (تم الاحتفاظ بالمهتمين ⭐ وسجل منع التكرار).');
+    };
+
+    document.getElementById('resetAllBtn').onclick = () => {
+      if (!confirm('هل تريد مسح القائمة وسجل منع التكرار بالكامل؟')) return;
+      contacts = [];
+      knownPhones.clear();
+      saveState();
+      render();
+      showAlert('تم مسح القائمة وسجل الأرقام بالكامل.');
+    };
+
+    render();
+  </script>
+</body>
+</html>
